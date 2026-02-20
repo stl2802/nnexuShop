@@ -1,0 +1,46 @@
+asgiref==3.11.0
+Django==5.2.10
+django-admin-rangefilter==0.13.5
+pillow==12.0.0
+sqlparse==0.5.4
+tzdata==2025.3
+django-simple-history
+django-import-export
+openpyxl
+
+#для докер
+djangorestframework
+python-decouple
+gunicorn
+
+# API и CORS
+django-cors-headers
+django-filter
+drf-spectacular
+
+# Асинхронные задачи
+celery
+redis
+django-celery-beat
+
+# Кэширование
+django-redis
+
+# Платежи
+stripe
+
+# Email
+django-anymail
+
+# Безопасность
+django-ratelimit
+
+# Статика для продакшена
+whitenoise
+
+# SEO
+django-meta
+
+# Разработка
+django-debug-toolbar
+faker
