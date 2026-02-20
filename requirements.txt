@@ -45,3 +45,8 @@ django-meta
 # Разработка
 django-debug-toolbar
 faker
+
+# Линтеры и форматирование
+flake8
+black
+isort
