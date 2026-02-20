@@ -6,12 +6,20 @@ from components.models import (
 
 
 class Computer(models.Model):
-    name = models.CharField(max_length=100, null=True, blank=True)
-    description = models.TextField(blank=True, null=True)
-    price = models.DecimalField(max_digits=10, decimal_places=2, editable=False)
-    is_available = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    name = models.CharField(max_length=100, verbose_name='Название')
+    description = models.TextField(blank=True, null=True, verbose_name='Описание')
+    price = models.DecimalField(max_digits=10, decimal_places=2, editable=False, verbose_name='Цена')
+    STATUS_CHOICES = [
+        ('available', 'Доступен'),
+        ('assembling', 'Собирается'),
+        ('delivery', 'Доставляется'),
+        ('delivered', 'Доставлен'),
+        ('received', 'Получен'),
+    ]
+    status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='available', verbose_name='Статус')
+    is_available = models.BooleanField(default=True, verbose_name='В наличии')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата создания')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Дата обновления')
 
     class Meta:
         ordering = ['price']
@@ -39,14 +47,14 @@ class Computer(models.Model):
 
 
 class PC(Computer):
-    motherboard = models.ForeignKey(Motherboard, on_delete=models.PROTECT)
-    processor = models.ForeignKey(Processor, on_delete=models.PROTECT)
-    video_card = models.ForeignKey(VideoCard, on_delete=models.PROTECT, null=True, blank=True)
-    ram = models.ForeignKey(RAM, on_delete=models.PROTECT)
-    storage = models.ForeignKey(Storage, on_delete=models.PROTECT)
-    cooler = models.ForeignKey(Cooler, on_delete=models.PROTECT, null=True, blank=True)
-    power_supply = models.ForeignKey(PowerSupply, on_delete=models.PROTECT)
-    case = models.ForeignKey(Case, on_delete=models.PROTECT, null=True, blank=True)
+    motherboard = models.ForeignKey(Motherboard, on_delete=models.PROTECT, verbose_name='Материнская плата')
+    processor = models.ForeignKey(Processor, on_delete=models.PROTECT, verbose_name='Процессор')
+    video_card = models.ForeignKey(VideoCard, on_delete=models.PROTECT, null=True, blank=True, verbose_name='Видеокарта')
+    ram = models.ForeignKey(RAM, on_delete=models.PROTECT, verbose_name='Оперативная память')
+    storage = models.ForeignKey(Storage, on_delete=models.PROTECT, verbose_name='Накопитель')
+    cooler = models.ForeignKey(Cooler, on_delete=models.PROTECT, null=True, blank=True, verbose_name='Кулер')
+    power_supply = models.ForeignKey(PowerSupply, on_delete=models.PROTECT, verbose_name='Блок питания')
+    case = models.ForeignKey(Case, on_delete=models.PROTECT, null=True, blank=True, verbose_name='Корпус')
 
     class Meta:
         verbose_name = 'Настольный ПК'
@@ -57,15 +65,15 @@ class PC(Computer):
 
 
 class Notebook(Computer):
-    processor = models.ForeignKey(Processor, on_delete=models.PROTECT)
-    video_card = models.ForeignKey(VideoCard, on_delete=models.PROTECT, null=True, blank=True)
-    ram = models.ForeignKey(RAM, on_delete=models.PROTECT)
-    storage = models.ForeignKey(Storage, on_delete=models.PROTECT)
+    processor = models.ForeignKey(Processor, on_delete=models.PROTECT, verbose_name='Процессор')
+    video_card = models.ForeignKey(VideoCard, on_delete=models.PROTECT, null=True, blank=True, verbose_name='Видеокарта')
+    ram = models.ForeignKey(RAM, on_delete=models.PROTECT, verbose_name='Оперативная память')
+    storage = models.ForeignKey(Storage, on_delete=models.PROTECT, verbose_name='Накопитель')
     
-    screen_size = models.DecimalField(max_digits=4, decimal_places=2)
-    screen_resolution = models.CharField(max_length=50) 
-    battery_capacity = models.IntegerField()
-    weight = models.DecimalField(max_digits=4, decimal_places=2)
+    screen_size = models.DecimalField(max_digits=4, decimal_places=2, verbose_name='Диагональ экрана (дюймы)')
+    screen_resolution = models.CharField(max_length=50, verbose_name='Разрешение экрана')
+    battery_capacity = models.IntegerField(verbose_name='Емкость батареи (Wh)')
+    weight = models.DecimalField(max_digits=4, decimal_places=2, verbose_name='Вес (кг)')
 
     class Meta:
         constraints = [
@@ -82,17 +90,17 @@ class Notebook(Computer):
 
 
 class WorkStation(Computer):
-    motherboard = models.ForeignKey(Motherboard, on_delete=models.PROTECT)
-    processor = models.ForeignKey(Processor, on_delete=models.PROTECT)
-    video_card = models.ForeignKey(VideoCard, on_delete=models.PROTECT)
-    ram = models.ForeignKey(RAM, on_delete=models.PROTECT)
-    storage = models.ForeignKey(Storage, on_delete=models.PROTECT)
-    cooler = models.ForeignKey(Cooler, on_delete=models.PROTECT)
-    power_supply = models.ForeignKey(PowerSupply, on_delete=models.PROTECT)
-    case = models.ForeignKey(Case, on_delete=models.PROTECT)
+    motherboard = models.ForeignKey(Motherboard, on_delete=models.PROTECT, verbose_name='Материнская плата')
+    processor = models.ForeignKey(Processor, on_delete=models.PROTECT, verbose_name='Процессор')
+    video_card = models.ForeignKey(VideoCard, on_delete=models.PROTECT, verbose_name='Видеокарта')
+    ram = models.ForeignKey(RAM, on_delete=models.PROTECT, verbose_name='Оперативная память')
+    storage = models.ForeignKey(Storage, on_delete=models.PROTECT, verbose_name='Накопитель')
+    cooler = models.ForeignKey(Cooler, on_delete=models.PROTECT, verbose_name='Кулер')
+    power_supply = models.ForeignKey(PowerSupply, on_delete=models.PROTECT, verbose_name='Блок питания')
+    case = models.ForeignKey(Case, on_delete=models.PROTECT, verbose_name='Корпус')
     
-    ecc_memory = models.BooleanField(default=True)
-    raid_support = models.BooleanField(default=True)
+    ecc_memory = models.BooleanField(default=True, verbose_name='ECC память')
+    raid_support = models.BooleanField(default=True, verbose_name='Поддержка RAID')
 
     class Meta:
         verbose_name = 'Рабочая станция'
@@ -103,17 +111,17 @@ class WorkStation(Computer):
 
 
 class Server(Computer):
-    motherboard = models.ForeignKey(Motherboard, on_delete=models.PROTECT)
-    processor = models.ForeignKey(Processor, on_delete=models.PROTECT, blank=True, null=True)
-    ram = models.ForeignKey(RAM, on_delete=models.PROTECT)
-    storage = models.ForeignKey(Storage, on_delete=models.PROTECT)
-    video_card = models.ForeignKey(VideoCard, on_delete=models.CASCADE, blank=True, null=True)
-    power_supply = models.ForeignKey(PowerSupply, on_delete=models.PROTECT)
-    case = models.ForeignKey(Case, on_delete=models.PROTECT)
+    motherboard = models.ForeignKey(Motherboard, on_delete=models.PROTECT, verbose_name='Материнская плата')
+    processor = models.ForeignKey(Processor, on_delete=models.PROTECT, verbose_name='Процессор')
+    ram = models.ForeignKey(RAM, on_delete=models.PROTECT, verbose_name='Оперативная память')
+    storage = models.ForeignKey(Storage, on_delete=models.PROTECT, verbose_name='Накопитель')
+    video_card = models.ForeignKey(VideoCard, on_delete=models.CASCADE, blank=True, null=True, verbose_name='Видеокарта')
+    power_supply = models.ForeignKey(PowerSupply, on_delete=models.PROTECT, verbose_name='Блок питания')
+    case = models.ForeignKey(Case, on_delete=models.PROTECT, verbose_name='Корпус')
     
-    rack_units = models.IntegerField(default=1)
-    redundant_psu = models.BooleanField(default=True)
-    hot_swap_support = models.BooleanField(default=True)
+    rack_units = models.IntegerField(default=1, verbose_name='Rack Units (U)')
+    redundant_psu = models.BooleanField(default=True, verbose_name='Резервный БП')
+    hot_swap_support = models.BooleanField(default=True, verbose_name='Поддержка Hot-Swap')
 
     class Meta:
         verbose_name = 'Сервер'

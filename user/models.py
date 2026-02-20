@@ -11,8 +11,6 @@ class User(AbstractUser):
 
     username = models.CharField(max_length=150, unique=False, blank=True, null=True, verbose_name='username')
 
-    favorite = models.OneToOneField('Favorite', on_delete=models.CASCADE, verbose_name='любимое', related_name='user')
-
     first_name = models.CharField(max_length=150, verbose_name='имя')
     last_name = models.CharField(max_length=150, verbose_name='фамилия')
 
@@ -58,7 +56,7 @@ class User(AbstractUser):
         return f'{self.email} ({self.get_full_name()})'
 
     @property
-    def ce(self):
+    def full_name(self):
         return f"{self.first_name} {self.last_name}"
 
 class Favorite(models.Model):

@@ -5,6 +5,8 @@ class Motherboard(models.Model):
     name = models.CharField(max_length=255, unique=True, blank=True)
     title = models.CharField(max_length=255,blank=True,null=True)
     price = models.DecimalField(decimal_places=2, max_digits=10)
+    count_on_hand = models.IntegerField(null=True)
+    possibility_order = models.BooleanField(default=True)
     manufacturer = models.CharField(max_length=100)
     socket = models.CharField(max_length=50)
     chipset = models.CharField(max_length=50)
@@ -24,7 +26,7 @@ class Motherboard(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(price__gt=0),
-                name='price_positive',
+                name='motherboard_price_positive',
             ),
         ]
         verbose_name = 'Материнская плата'
@@ -38,6 +40,8 @@ class Processor(models.Model):
     name = models.CharField(max_length=255, unique=True, blank=True)
     title = models.CharField(max_length=255,blank=True,null=True)
     price = models.DecimalField(decimal_places=2, max_digits=10)
+    count_on_hand = models.IntegerField(default=0)
+    possibility_order = models.BooleanField(default=True)
     manufacturer = models.CharField(max_length=100)
     socket = models.CharField(max_length=50)
     cores = models.IntegerField()
@@ -56,7 +60,7 @@ class Processor(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(price__gt=0),
-                name='price_positive',
+                name='processor_price_positive',
             ),
         ]
         verbose_name = 'Процессор'
@@ -70,6 +74,8 @@ class VideoCard(models.Model):
     name = models.CharField(max_length=255, unique=True, blank=True)
     title = models.CharField(max_length=255,blank=True,null=True)
     price = models.DecimalField(decimal_places=2, max_digits=10)
+    count_on_hand = models.IntegerField(default=0)
+    possibility_order = models.BooleanField(default=True)
     manufacturer = models.CharField(max_length=100)
     gpu_model = models.CharField(max_length=100)
     vram = models.IntegerField()
@@ -88,7 +94,7 @@ class VideoCard(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(price__gt=0),
-                name='price_positive',
+                name='videocard_price_positive',
             ),
         ]
         verbose_name = 'Видеокарта'
@@ -102,6 +108,8 @@ class RAM(models.Model):
     name = models.CharField(max_length=255, unique=True, blank=True)
     title = models.CharField(max_length=255,blank=True,null=True)
     price = models.DecimalField(decimal_places=2, max_digits=10)
+    count_on_hand = models.IntegerField(default=0)
+    possibility_order = models.BooleanField(default=True)
     manufacturer = models.CharField(max_length=100)
     ram_type = models.CharField(max_length=20)
     capacity = models.IntegerField()
@@ -118,7 +126,7 @@ class RAM(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(price__gt=0),
-                name='price_positive',
+                name='ram_price_positive',
             ),
         ]
         verbose_name = 'Оперативная память'
@@ -138,6 +146,8 @@ class Storage(models.Model):
     name = models.CharField(max_length=255, unique=True, blank=True)
     title = models.CharField(max_length=255,blank=True,null=True)
     price = models.DecimalField(decimal_places=2, max_digits=10)
+    count_on_hand = models.IntegerField(default=0)
+    possibility_order = models.BooleanField(default=True)
     manufacturer = models.CharField(max_length=100)
     storage_type = models.CharField(max_length=20, choices=STORAGE_TYPES)
     capacity = models.IntegerField()
@@ -149,7 +159,7 @@ class Storage(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(price__gt=0),
-                name='price_positive',
+                name='storage_price_positive',
             ),
         ]
         verbose_name = 'Накопитель'
@@ -168,6 +178,8 @@ class Cooler(models.Model):
     name = models.CharField(max_length=255, unique=True, blank=True)
     title = models.CharField(max_length=255,blank=True,null=True)
     price = models.DecimalField(decimal_places=2, max_digits=10)
+    count_on_hand = models.IntegerField(default=0)
+    possibility_order = models.BooleanField(default=True)
     manufacturer = models.CharField(max_length=100)
     cooler_type = models.CharField(max_length=20, choices=COOLER_TYPES)
     compatible_sockets = models.CharField(max_length=255)
@@ -180,7 +192,7 @@ class Cooler(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(price__gt=0),
-                name='price_positive',
+                name='cooler_price_positive',
             ),
         ]
         verbose_name = 'Кулер'
@@ -194,6 +206,8 @@ class PowerSupply(models.Model):
     name = models.CharField(max_length=255, unique=True, blank=True)
     title = models.CharField(max_length=255,blank=True,null=True)
     price = models.DecimalField(decimal_places=2, max_digits=10)
+    count_on_hand = models.IntegerField(default=0)
+    possibility_order = models.BooleanField(default=True)
     manufacturer = models.CharField(max_length=100)
     wattage = models.IntegerField()
     efficiency = models.CharField(max_length=50)
@@ -205,7 +219,7 @@ class PowerSupply(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(price__gt=0),
-                name='price_positive',
+                name='powersupply_price_positive',
             ),
         ]
         verbose_name = 'Блок питания'
@@ -219,6 +233,8 @@ class Case(models.Model):
     name = models.CharField(max_length=255, unique=True, blank=True)
     title = models.CharField(max_length=255,blank=True,null=True)
     price = models.DecimalField(decimal_places=2, max_digits=10)
+    count_on_hand = models.IntegerField(default=0)
+    possibility_order = models.BooleanField(default=True)
     manufacturer = models.CharField(max_length=100)
     
     form_factor = models.CharField(max_length=50)
@@ -231,7 +247,7 @@ class Case(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(price__gt=0),
-                name='price_positive',
+                name='case_price_positive',
             ),
         ]
         verbose_name = 'Корпус'
@@ -239,4 +255,3 @@ class Case(models.Model):
 
     def __str__(self):
         return self.title
-    
