@@ -1,13 +1,13 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from .models import User, Favorite, Basket, BasketItem
+from .models import User, Favorite, Basket, BasketItem, Order
 
 
 class BasketItemInline(admin.TabularInline):
     model = BasketItem
     extra = 0
-    readonly_fields = ['added_at']
-    fields = ['content_type', 'object_id', 'item', 'quantity', 'added_at']
+    readonly_fields = ['added_at', 'item']
+    fields = ['content_type', 'object_id', 'quantity', 'added_at']
 
 
 class BasketInline(admin.StackedInline):
@@ -74,3 +74,34 @@ class BasketItemAdmin(admin.ModelAdmin):
     list_filter = ['added_at', 'content_type']
     search_fields = ['basket__user__email']
     readonly_fields = ['added_at', 'get_total_price']
+
+
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    list_display = ['id', 'user', 'status', 'total_price', 'shipping_method', 'created_at']
+    list_display_links = ['id']
+    list_filter = ['status', 'created_at', 'updated_at', 'shipping_method', 'payment_method']
+    search_fields = ['user__email', 'user__first_name', 'user__last_name', 'shipping_address']
+    readonly_fields = ['created_at', 'updated_at', 'total_price']
+    date_hierarchy = 'created_at'
+    raw_id_fields = ['user']
+    
+    fieldsets = (
+        ('Основная информация', {
+            'fields': ('user', 'status', 'total_price')
+        }),
+        ('Товар', {
+            'fields': ('content_type', 'object_id')
+        }),
+        ('Доставка и оплата', {
+            'fields': ('shipping_address', 'shipping_method', 'payment_method')
+        }),
+        ('Даты', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
+    )
+    
+    ordering = ['-created_at']
+    list_per_page = 25
+    save_on_top = True

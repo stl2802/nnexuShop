@@ -120,3 +120,53 @@ class BasketItem(models.Model):
         if hasattr(self.item, 'price'):
             return self.item.price * self.quantity
         return 0
+
+
+class Order(models.Model):
+    STATUS_CHOICES = [
+        ('draft', 'Черновик'),
+        ('confirmed', 'Подтвержден'),
+        ('shipped', 'Отправлен'),
+        ('delivered', 'Доставлен'),
+        ('cancelled', 'Отменен'),
+    ]
+
+    Method_Choices = [
+        ('Курьер', 'Курьер'),
+        ('Почта России', 'Почта России'),
+        ('СДЭК', 'СДЭК'),
+        ('Самовывоз', 'Самовывоз'),
+    ]
+
+    payment_method_choices = [
+        ('карта','Карта'),
+        ('наличные', 'Наличные'),
+        ('онлайн', 'Онлайн'),
+        ('при получении', 'При получении'),
+    ]
+
+    user = models.ForeignKey('User', on_delete=models.CASCADE, related_name='orders')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft', verbose_name='Статус')
+    total_price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name='Общая стоимость')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    item = GenericForeignKey('content_type', 'object_id')
+    
+
+    shipping_address = models.TextField(verbose_name='Адрес доставки')
+    shipping_method = models.CharField(max_length=100, verbose_name='Способ доставки')
+    payment_method = models.CharField(max_length=100, verbose_name='Способ оплаты')
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Заказ'
+        verbose_name_plural = 'Заказы'
+
+    def __str__(self):
+        return f'Заказ {self.id} - {self.user.email}'
+
+    def get_total_price(self):
+        return self.total_price
