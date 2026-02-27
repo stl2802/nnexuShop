@@ -9,6 +9,7 @@ class Computer(models.Model):
     name = models.CharField(max_length=100, verbose_name='Название')
     description = models.TextField(blank=True, null=True, verbose_name='Описание')
     price = models.DecimalField(max_digits=10, decimal_places=2, editable=False, verbose_name='Цена')
+    
     STATUS_CHOICES = [
         ('available', 'Доступен'),
         ('assembling', 'Собирается'),
@@ -24,15 +25,12 @@ class Computer(models.Model):
     class Meta:
         ordering = ['price']
         constraints = [
-            models.CheckConstraint(
-                condition=models.Q(price__gt=0),
-                name='price_positive',
-            ),
+            models.CheckConstraint(condition=models.Q(price__gt=0), name='price_positive'),
         ]
-        abstract = True
+        verbose_name = 'Компьютер'
+        verbose_name_plural = 'Компьютеры'
 
     def calculate_price(self):
-        """Автоматический расчет цены на основе компонентов"""
         total = 0
         for field in self._meta.get_fields():
             if field.is_relation and not field.many_to_many:
@@ -44,6 +42,20 @@ class Computer(models.Model):
     def save(self, *args, **kwargs):
         self.price = self.calculate_price()
         super().save(*args, **kwargs)
+
+    def get_device_type(self):
+        if hasattr(self, 'screen_size'):
+            return 'Ноутбук'
+        elif hasattr(self, 'rack_units'):
+            return 'Сервер'
+        elif hasattr(self, 'ecc_memory'):
+            return 'Рабочая станция'
+        else:
+            return 'Настольный ПК'
+
+    def __str__(self):
+        return self.name
+
 
 
 class PC(Computer):
@@ -75,6 +87,7 @@ class Notebook(Computer):
     battery_capacity = models.IntegerField(verbose_name='Емкость батареи (Wh)')
     weight = models.DecimalField(max_digits=4, decimal_places=2, verbose_name='Вес (кг)')
 
+    
     class Meta:
         constraints = [
             models.CheckConstraint(

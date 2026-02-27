@@ -29,7 +29,7 @@ if %errorlevel% neq 0 (
 echo.
 
 echo [4/4] Создание заказов и корзин...
-python manage.py populate_user_db --users 15 --orders 3
+python manage.py populate_user_db --count 20 --admins 2 --baskets 15 --favorites 10 --orders 20
 if %errorlevel% neq 0 (
     echo Ошибка при создании заказов!
     exit /b 1

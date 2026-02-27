@@ -2,7 +2,7 @@ from django.shortcuts import render, get_object_or_404
 from django.views.generic import View
 from .filters import ComponentsForm, OtherForm
 from .utils import apply_components_filters, apply_other_filters
-from .models import PC, Notebook, WorkStation, Server
+from .models import PC, Notebook, WorkStation, Server, Computer
 
 
 class CatalogView(View):
@@ -32,12 +32,14 @@ class CatalogView(View):
         return render(request, self.template_name, context)
 
 
-def ComputerDetail(request, computer_id):
-    computer = get_object_or_404(PC, id=computer_id)
+def computer_detail(request, computer_id):
+    computer = get_object_or_404(Computer, id=computer_id)
+    
     context = {
-        'computer': computer
+        'computer': computer,
+        'device_type': computer.get_device_type(),
     }
-    return render(request, 'detail.html', context)
+    return render(request, 'products/detail.html', context)
 
 
 class Configure(View):
