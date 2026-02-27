@@ -1,0 +1,82 @@
+<!-- templates/index.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <h1 class="hero-title">Создаём мощные компьютеры<br>для любых задач</h1>
+            <div class="hero-image">
+                <img src="{% static 'images/gpu-hero.png' %}" alt="Видеокарта MSI" class="gpu-image">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="about-section">
+    <div class="container">
+        <h2 class="section-title">Создаём мощные компьютеры<br>для любых задач</h2>
+        <div class="about-text">
+            <p>
+                На главной странице проекта "Untitled project" представлена разнообразная информация о предлагаемых решениях для пользователей. Мы предлагаем мощные компьютеры для любых задач, а также специализированные игровые ПК и ноутбуки для настоящих геймеров. Вы можете воспользоваться онлайн конфигуратором, чтобы подобрать идеальное устройство под свои нужды.
+            </p>
+            <p>
+                Для удобства клиентов мы обеспечиваем быструю доставку и возможность покупки в рассрочку. В наших офисах вы получите профессиональные консультации и сможете ознакомиться с нашими товарами вживую. Мы стремимся сделать вашу покупку максимально комфортной и эффективной.
+            </p>
+        </div>
+        
+        <div class="yandex-rating">
+            <span class="rating-text">Отзывы на Яндекс</span>
+            <div class="rating-stars">
+                <div class="stars-filled">★★★★★</div>
+                <div class="stars-bg">★★★★★</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Popular PCs Section -->
+<section class="popular-pcs">
+    <div class="container">
+        <h2 class="section-title">Популярные сборки</h2>
+        <div class="pcs-grid">
+            {% for pc in pcs %}
+            <div class="pc-card">
+                <div class="pc-image">
+                    <img src="{{ pc.image_url|default:'https://via.placeholder.com/400x300/2d1b4e/7c3aed?text=Gaming+PC' }}" alt="{{ pc.name }}">
+                </div>
+                <div class="pc-specs">
+                    <div class="spec-item">
+                        <span class="spec-label">видеокарта</span>
+                        <span class="spec-value">{{ pc.video_card }}</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">процессор</span>
+                        <span class="spec-value">{{ pc.processor }}</span>
+                    </div>
+                    <div class="spec-item">
+                        <span class="spec-label">материнская плата</span>
+                        <span class="spec-value">{{ pc.motherboard }}</span>
+                    </div>
+                </div>
+                <div class="pc-performance">
+                    <div class="performance-bar">
+                        <div class="performance-fill" style="width: {{ pc.performance }}%"></div>
+                    </div>
+                    <span class="performance-text">{{ pc.performance }}%</span>
+                </div>
+                <div class="pc-price">
+                    <span class="price-label">Цена -</span>
+                    <span class="price-value">{{ pc.price|floatformat:0 }}</span>
+                    <span class="price-currency">₽</span>
+                </div>
+                <button class="btn-buy">В корзину</button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

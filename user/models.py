@@ -60,11 +60,11 @@ class User(AbstractUser):
         return f"{self.first_name} {self.last_name}"
 
 class Favorite(models.Model):
-    user = models.OneToOneField('User', on_delete=models.CASCADE, related_name='favorite')
-    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
-    object_id = models.PositiveIntegerField()
+    user = models.OneToOneField('User', on_delete=models.CASCADE, related_name='favorite', verbose_name='Пользователь')
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE, verbose_name='Тип контента')
+    object_id = models.PositiveIntegerField(verbose_name='ID объекта')
     item = GenericForeignKey('content_type', 'object_id')
-    added_at = models.DateTimeField(auto_now_add=True)
+    added_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата добавления')
 
     class Meta:
         ordering = ['added_at']
@@ -80,9 +80,9 @@ class Favorite(models.Model):
 
 
 class Basket(models.Model):
-    user = models.OneToOneField('User', on_delete=models.CASCADE, related_name='basket')
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    user = models.OneToOneField('User', on_delete=models.CASCADE, related_name='basket', verbose_name='Пользователь')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата создания')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Дата обновления')
 
     class Meta:
         verbose_name = 'Корзина'
@@ -97,12 +97,12 @@ class Basket(models.Model):
 
 
 class BasketItem(models.Model):
-    basket = models.ForeignKey(Basket, on_delete=models.CASCADE, related_name='items')
-    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
-    object_id = models.PositiveIntegerField()
+    basket = models.ForeignKey(Basket, on_delete=models.CASCADE, related_name='items', verbose_name='Корзина')
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE, verbose_name='Тип контента')
+    object_id = models.PositiveIntegerField(verbose_name='ID объекта')
     item = GenericForeignKey('content_type', 'object_id')
-    quantity = models.PositiveIntegerField(default=1 , verbose_name="количество")
-    added_at = models.DateTimeField(auto_now_add=True)
+    quantity = models.PositiveIntegerField(default=1, verbose_name='Количество')
+    added_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата добавления')
 
     class Meta:
         ordering = ['added_at']
@@ -145,20 +145,20 @@ class Order(models.Model):
         ('при получении', 'При получении'),
     ]
 
-    user = models.ForeignKey('User', on_delete=models.CASCADE, related_name='orders')
+    user = models.ForeignKey('User', on_delete=models.CASCADE, related_name='orders', verbose_name='Пользователь')
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft', verbose_name='Статус')
     total_price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name='Общая стоимость')
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата создания')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Дата обновления')
 
-    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
-    object_id = models.PositiveIntegerField()
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE, verbose_name='Тип контента')
+    object_id = models.PositiveIntegerField(verbose_name='ID объекта')
     item = GenericForeignKey('content_type', 'object_id')
     
 
     shipping_address = models.TextField(verbose_name='Адрес доставки')
-    shipping_method = models.CharField(max_length=100, verbose_name='Способ доставки')
-    payment_method = models.CharField(max_length=100, verbose_name='Способ оплаты')
+    shipping_method = models.CharField(max_length=100,choices=Method_Choices, verbose_name='Способ доставки')
+    payment_method = models.CharField(max_length=100, choices=payment_method_choices, verbose_name='Способ оплаты')
 
     class Meta:
         ordering = ['-created_at']

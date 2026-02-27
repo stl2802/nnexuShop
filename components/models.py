@@ -2,20 +2,20 @@ from django.db import models
 
 
 class Motherboard(models.Model):
-    name = models.CharField(max_length=255, unique=True, blank=True)
-    title = models.CharField(max_length=255,blank=True,null=True)
-    price = models.DecimalField(decimal_places=2, max_digits=10)
-    count_on_hand = models.IntegerField(null=True)
-    possibility_order = models.BooleanField(default=True)
-    manufacturer = models.CharField(max_length=100)
-    socket = models.CharField(max_length=50)
-    chipset = models.CharField(max_length=50)
-    form_factor = models.CharField(max_length=50) 
-    ram_type = models.CharField(max_length=20)
-    ram_slots = models.IntegerField()
-    max_ram = models.IntegerField()
-    m2_slots = models.IntegerField(default=0)
-    pcie_slots = models.IntegerField(default=0)
+    name = models.CharField(max_length=255, unique=True, blank=True, verbose_name='Артикул')
+    title = models.CharField(max_length=255, blank=True, null=True, verbose_name='Название')
+    price = models.DecimalField(decimal_places=2, max_digits=10, verbose_name='Цена')
+    count_on_hand = models.IntegerField(null=True, verbose_name='Количество на складе')
+    possibility_order = models.BooleanField(default=True, verbose_name='Возможность заказа')
+    manufacturer = models.CharField(max_length=100, verbose_name='Производитель')
+    socket = models.CharField(max_length=50, verbose_name='Сокет')
+    chipset = models.CharField(max_length=50, verbose_name='Чипсет')
+    form_factor = models.CharField(max_length=50, verbose_name='Форм-фактор')
+    ram_type = models.CharField(max_length=20, verbose_name='Тип памяти')
+    ram_slots = models.IntegerField(verbose_name='Слотов памяти')
+    max_ram = models.IntegerField(verbose_name='Максимум памяти (GB)')
+    m2_slots = models.IntegerField(default=0, verbose_name='M.2 слотов')
+    pcie_slots = models.IntegerField(default=0, verbose_name='PCIe слотов')
 
     class Meta:
         ordering = ['price']
@@ -37,19 +37,19 @@ class Motherboard(models.Model):
 
 
 class Processor(models.Model):
-    name = models.CharField(max_length=255, unique=True, blank=True)
-    title = models.CharField(max_length=255,blank=True,null=True)
-    price = models.DecimalField(decimal_places=2, max_digits=10)
-    count_on_hand = models.IntegerField(default=0)
-    possibility_order = models.BooleanField(default=True)
-    manufacturer = models.CharField(max_length=100)
-    socket = models.CharField(max_length=50)
-    cores = models.IntegerField()
-    threads = models.IntegerField()
-    base_frequency = models.DecimalField(max_digits=4, decimal_places=2)
-    turbo_frequency = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
-    tdp = models.IntegerField()
-    integrated_graphics = models.BooleanField(default=False)
+    name = models.CharField(max_length=255, unique=True, blank=True, verbose_name='Артикул')
+    title = models.CharField(max_length=255, blank=True, null=True, verbose_name='Название')
+    price = models.DecimalField(decimal_places=2, max_digits=10, verbose_name='Цена')
+    count_on_hand = models.IntegerField(default=0, verbose_name='Количество на складе')
+    possibility_order = models.BooleanField(default=True, verbose_name='Возможность заказа')
+    manufacturer = models.CharField(max_length=100, verbose_name='Производитель')
+    socket = models.CharField(max_length=50, verbose_name='Сокет')
+    cores = models.IntegerField(verbose_name='Ядер')
+    threads = models.IntegerField(verbose_name='Потоков')
+    base_frequency = models.DecimalField(max_digits=4, decimal_places=2, verbose_name='Базовая частота (GHz)')
+    turbo_frequency = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True, verbose_name='Турбо частота (GHz)')
+    tdp = models.IntegerField(verbose_name='TDP (Watts)')
+    integrated_graphics = models.BooleanField(default=False, verbose_name='Встроенная графика')
 
     class Meta:
         ordering = ['price']
@@ -71,19 +71,19 @@ class Processor(models.Model):
 
 
 class VideoCard(models.Model):
-    name = models.CharField(max_length=255, unique=True, blank=True)
-    title = models.CharField(max_length=255,blank=True,null=True)
-    price = models.DecimalField(decimal_places=2, max_digits=10)
-    count_on_hand = models.IntegerField(default=0)
-    possibility_order = models.BooleanField(default=True)
-    manufacturer = models.CharField(max_length=100)
-    gpu_model = models.CharField(max_length=100)
-    vram = models.IntegerField()
-    vram_type = models.CharField(max_length=20)
-    power_consumption = models.IntegerField()
-    recommended_psu = models.IntegerField()
-    length = models.IntegerField()
-    slots = models.DecimalField(max_digits=3, decimal_places=1)
+    name = models.CharField(max_length=255, unique=True, blank=True, verbose_name='Артикул')
+    title = models.CharField(max_length=255, blank=True, null=True, verbose_name='Название')
+    price = models.DecimalField(decimal_places=2, max_digits=10, verbose_name='Цена')
+    count_on_hand = models.IntegerField(default=0, verbose_name='Количество на складе')
+    possibility_order = models.BooleanField(default=True, verbose_name='Возможность заказа')
+    manufacturer = models.CharField(max_length=100, verbose_name='Производитель')
+    gpu_model = models.CharField(max_length=100, verbose_name='Модель GPU')
+    vram = models.IntegerField(verbose_name='Видеопамять (GB)')
+    vram_type = models.CharField(max_length=20, verbose_name='Тип видеопамяти')
+    power_consumption = models.IntegerField(verbose_name='Потребление (Watts)')
+    recommended_psu = models.IntegerField(verbose_name='Рекомендуемый БП (Watts)')
+    length = models.IntegerField(verbose_name='Длина (mm)')
+    slots = models.DecimalField(max_digits=3, decimal_places=1, verbose_name='Слотов')
 
     class Meta:
         ordering = ['price']
@@ -105,17 +105,17 @@ class VideoCard(models.Model):
 
 
 class RAM(models.Model):
-    name = models.CharField(max_length=255, unique=True, blank=True)
-    title = models.CharField(max_length=255,blank=True,null=True)
-    price = models.DecimalField(decimal_places=2, max_digits=10)
-    count_on_hand = models.IntegerField(default=0)
-    possibility_order = models.BooleanField(default=True)
-    manufacturer = models.CharField(max_length=100)
-    ram_type = models.CharField(max_length=20)
-    capacity = models.IntegerField()
-    frequency = models.IntegerField()
-    modules = models.IntegerField()
-    cas_latency = models.CharField(max_length=20)
+    name = models.CharField(max_length=255, unique=True, blank=True, verbose_name='Артикул')
+    title = models.CharField(max_length=255, blank=True, null=True, verbose_name='Название')
+    price = models.DecimalField(decimal_places=2, max_digits=10, verbose_name='Цена')
+    count_on_hand = models.IntegerField(default=0, verbose_name='Количество на складе')
+    possibility_order = models.BooleanField(default=True, verbose_name='Возможность заказа')
+    manufacturer = models.CharField(max_length=100, verbose_name='Производитель')
+    ram_type = models.CharField(max_length=20, verbose_name='Тип памяти')
+    capacity = models.IntegerField(verbose_name='Объем (GB)')
+    frequency = models.IntegerField(verbose_name='Частота (MHz)')
+    modules = models.IntegerField(verbose_name='Модулей в комплекте')
+    cas_latency = models.CharField(max_length=20, verbose_name='CAS латентность')
 
     class Meta:
         ordering = ['price']
@@ -143,16 +143,16 @@ class Storage(models.Model):
         ('HDD', 'HDD'),
     ]
     
-    name = models.CharField(max_length=255, unique=True, blank=True)
-    title = models.CharField(max_length=255,blank=True,null=True)
-    price = models.DecimalField(decimal_places=2, max_digits=10)
-    count_on_hand = models.IntegerField(default=0)
-    possibility_order = models.BooleanField(default=True)
-    manufacturer = models.CharField(max_length=100)
-    storage_type = models.CharField(max_length=20, choices=STORAGE_TYPES)
-    capacity = models.IntegerField()
-    read_speed = models.IntegerField(null=True, blank=True)
-    write_speed = models.IntegerField(null=True, blank=True)
+    name = models.CharField(max_length=255, unique=True, blank=True, verbose_name='Артикул')
+    title = models.CharField(max_length=255, blank=True, null=True, verbose_name='Название')
+    price = models.DecimalField(decimal_places=2, max_digits=10, verbose_name='Цена')
+    count_on_hand = models.IntegerField(default=0, verbose_name='Количество на складе')
+    possibility_order = models.BooleanField(default=True, verbose_name='Возможность заказа')
+    manufacturer = models.CharField(max_length=100, verbose_name='Производитель')
+    storage_type = models.CharField(max_length=20, choices=STORAGE_TYPES, verbose_name='Тип накопителя')
+    capacity = models.IntegerField(verbose_name='Объем (GB)')
+    read_speed = models.IntegerField(null=True, blank=True, verbose_name='Скорость чтения (MB/s)')
+    write_speed = models.IntegerField(null=True, blank=True, verbose_name='Скорость записи (MB/s)')
 
     class Meta:
         ordering = ['price']
@@ -175,17 +175,17 @@ class Cooler(models.Model):
         ('LIQUID', 'Жидкостное'),
     ]
     
-    name = models.CharField(max_length=255, unique=True, blank=True)
-    title = models.CharField(max_length=255,blank=True,null=True)
-    price = models.DecimalField(decimal_places=2, max_digits=10)
-    count_on_hand = models.IntegerField(default=0)
-    possibility_order = models.BooleanField(default=True)
-    manufacturer = models.CharField(max_length=100)
-    cooler_type = models.CharField(max_length=20, choices=COOLER_TYPES)
-    compatible_sockets = models.CharField(max_length=255)
-    tdp_rating = models.IntegerField()
-    height = models.IntegerField(null=True, blank=True)
-    radiator_size = models.IntegerField(null=True, blank=True)
+    name = models.CharField(max_length=255, unique=True, blank=True, verbose_name='Артикул')
+    title = models.CharField(max_length=255, blank=True, null=True, verbose_name='Название')
+    price = models.DecimalField(decimal_places=2, max_digits=10, verbose_name='Цена')
+    count_on_hand = models.IntegerField(default=0, verbose_name='Количество на складе')
+    possibility_order = models.BooleanField(default=True, verbose_name='Возможность заказа')
+    manufacturer = models.CharField(max_length=100, verbose_name='Производитель')
+    cooler_type = models.CharField(max_length=20, choices=COOLER_TYPES, verbose_name='Тип кулера')
+    compatible_sockets = models.CharField(max_length=255, verbose_name='Совместимые сокеты')
+    tdp_rating = models.IntegerField(verbose_name='TDP (Watts)')
+    height = models.IntegerField(null=True, blank=True, verbose_name='Высота (mm)')
+    radiator_size = models.IntegerField(null=True, blank=True, verbose_name='Размер радиатора (mm)')
 
     class Meta:
         ordering = ['price']
@@ -203,16 +203,16 @@ class Cooler(models.Model):
 
 
 class PowerSupply(models.Model):
-    name = models.CharField(max_length=255, unique=True, blank=True)
-    title = models.CharField(max_length=255,blank=True,null=True)
-    price = models.DecimalField(decimal_places=2, max_digits=10)
-    count_on_hand = models.IntegerField(default=0)
-    possibility_order = models.BooleanField(default=True)
-    manufacturer = models.CharField(max_length=100)
-    wattage = models.IntegerField()
-    efficiency = models.CharField(max_length=50)
-    modular = models.BooleanField(default=False)
-    form_factor = models.CharField(max_length=50, default='ATX')
+    name = models.CharField(max_length=255, unique=True, blank=True, verbose_name='Артикул')
+    title = models.CharField(max_length=255, blank=True, null=True, verbose_name='Название')
+    price = models.DecimalField(decimal_places=2, max_digits=10, verbose_name='Цена')
+    count_on_hand = models.IntegerField(default=0, verbose_name='Количество на складе')
+    possibility_order = models.BooleanField(default=True, verbose_name='Возможность заказа')
+    manufacturer = models.CharField(max_length=100, verbose_name='Производитель')
+    wattage = models.IntegerField(verbose_name='Мощность (Watts)')
+    efficiency = models.CharField(max_length=50, verbose_name='Эффективность')
+    modular = models.BooleanField(default=False, verbose_name='Модульный')
+    form_factor = models.CharField(max_length=50, default='ATX', verbose_name='Форм-фактор')
 
     class Meta:
         ordering = ['price']
@@ -230,17 +230,17 @@ class PowerSupply(models.Model):
 
 
 class Case(models.Model):
-    name = models.CharField(max_length=255, unique=True, blank=True)
-    title = models.CharField(max_length=255,blank=True,null=True)
-    price = models.DecimalField(decimal_places=2, max_digits=10)
-    count_on_hand = models.IntegerField(default=0)
-    possibility_order = models.BooleanField(default=True)
-    manufacturer = models.CharField(max_length=100)
+    name = models.CharField(max_length=255, unique=True, blank=True, verbose_name='Артикул')
+    title = models.CharField(max_length=255, blank=True, null=True, verbose_name='Название')
+    price = models.DecimalField(decimal_places=2, max_digits=10, verbose_name='Цена')
+    count_on_hand = models.IntegerField(default=0, verbose_name='Количество на складе')
+    possibility_order = models.BooleanField(default=True, verbose_name='Возможность заказа')
+    manufacturer = models.CharField(max_length=100, verbose_name='Производитель')
     
-    form_factor = models.CharField(max_length=50)
-    max_gpu_length = models.IntegerField()
-    max_cooler_height = models.IntegerField()
-    psu_included = models.BooleanField(default=False)
+    form_factor = models.CharField(max_length=50, verbose_name='Форм-фактор')
+    max_gpu_length = models.IntegerField(verbose_name='Макс. длина GPU (mm)')
+    max_cooler_height = models.IntegerField(verbose_name='Макс. высота кулера (mm)')
+    psu_included = models.BooleanField(default=False, verbose_name='БП в комплекте')
 
     class Meta:
         ordering = ['price']

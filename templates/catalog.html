@@ -1,0 +1,138 @@
+<!-- templates/catalog.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="catalog-section">
+    <div class="container">
+        <div class="catalog-layout">
+            <!-- Sidebar Filters -->
+            <aside class="filters-sidebar">
+                <div class="filter-block">
+                    <h3 class="filter-title">фильтры</h3>
+                    
+                    <form method="get" id="filterForm">
+                        <!-- Фильтры компонентов -->
+                        <div class="filter-group">
+                            <label class="filter-label">{{ form.motherboard.label }}</label>
+                            {{ form.motherboard }}
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label class="filter-label">{{ form.processor.label }}</label>
+                            {{ form.processor }}
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label class="filter-label">{{ form.video_card.label }}</label>
+                            {{ form.video_card }}
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label class="filter-label">{{ form.ram.label }}</label>
+                            {{ form.ram }}
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label class="filter-label">{{ form.storage.label }}</label>
+                            {{ form.storage }}
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label class="filter-label">{{ form.cooler.label }}</label>
+                            {{ form.cooler }}
+                        </div>
+                        
+                        <!-- Дополнительные фильтры -->
+                        {% if other_form %}
+                        <div class="filter-group">
+                            <label class="filter-label">Цена от</label>
+                            {{ other_form.min_price }}
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label class="filter-label">Цена до</label>
+                            {{ other_form.max_price }}
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label class="filter-label">Поиск</label>
+                            {{ other_form.search }}
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label class="filter-label">Сортировка</label>
+                            {{ other_form.sort_by }}
+                        </div>
+                        {% endif %}
+                        
+                        <button type="submit" class="btn-apply-filter">применить</button>
+                        <a href="?" class="btn-apply-filter">сбросить</a>
+                    </form>
+                </div>
+            </aside>
+
+            <!-- Main Catalog -->
+            <div class="catalog-main">
+                <!-- Tabs -->
+                <div class="catalog-tabs">
+                    <button class="tab-btn active">по игре</button>
+                    <button class="tab-btn">по виду деятельности</button>
+                    <button class="tab-btn">по актуальности</button>
+                    <button class="tab-btn">конфигуратор</button>
+                </div>
+
+                <!-- Products Grid -->
+                <div class="catalog-grid">
+                    {% for pc in computers %}
+                    <div class="pc-card catalog-pc-card">
+                        <div class="pc-image">
+                            <img src="https://via.placeholder.com/400x300/2d1b4e/7c3aed?text=Gaming+PC" alt="{{ pc.name }}">
+                        </div>
+                        <div class="pc-specs">
+                            <div class="spec-item">
+                                <span class="spec-label">видеокарта</span>
+                                <span class="spec-value">{{ pc.video_card.title|default:"Нет" }}</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">процессор</span>
+                                <span class="spec-value">{{ pc.processor.title }}</span>
+                            </div>
+                            <div class="spec-item">
+                                <span class="spec-label">материнская плата</span>
+                                <span class="spec-value">{{ pc.motherboard.title }}</span>
+                            </div>
+                        </div>
+                        <div class="pc-performance">
+                            <div class="performance-bar">
+                                <div class="performance-fill" style="width: 85%"></div>
+                            </div>
+                            <span class="performance-text">85%</span>
+                        </div>
+                        <div class="pc-price">
+                            <span class="price-label">Цена -</span>
+                            <span class="price-value">{{ pc.price|floatformat:0 }}</span>
+                            <span class="price-currency">₽</span>
+                        </div>
+                        <button class="btn-buy">В корзину</button>
+                    </div>
+                    {% empty %}
+                    <div class="col-12">
+                        <p>Компьютеры не найдены</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+// Автоматическая отправка формы при изменении select
+document.querySelectorAll('#filterForm select').forEach(select => {
+    select.addEventListener('change', () => {
+        document.getElementById('filterForm').submit();
+    });
+});
+</script>
+{% endblock %}

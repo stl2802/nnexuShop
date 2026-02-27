@@ -17,7 +17,6 @@ class Command(BaseCommand):
         
         created = 0
         
-        # Создаем обычных пользователей
         for i in range(count):
             try:
                 user = User.objects.create_user(
@@ -35,7 +34,6 @@ class Command(BaseCommand):
             except Exception as e:
                 self.stdout.write(self.style.ERROR(f'Ошибка: {e}'))
         
-        # Создаем админов
         for i in range(admins_count):
             try:
                 admin = User.objects.create_superuser(
