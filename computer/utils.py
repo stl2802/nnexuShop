@@ -25,21 +25,14 @@ def apply_price_filter(queryset, price_field, min_price, max_price):
 def apply_search_filter(queryset, search_query):
     if search_query:
         queryset = queryset.filter(
-            Q(title__icontains=search_query) |
+            Q(name__icontains=search_query) |
             Q(description__icontains=search_query)
         )
     return queryset
 
 def apply_sorting(queryset, sort_by):
     if sort_by:
-        if sort_by == 'price_asc':
-            queryset = queryset.order_by('price')
-        elif sort_by == 'price_desc':
-            queryset = queryset.order_by('-price')
-        elif sort_by == 'title':
-            queryset = queryset.order_by('title')
-        elif sort_by == 'date':
-            queryset = queryset.order_by('-created_at')
+        queryset = queryset.order_by(sort_by)
     return queryset
 
 
@@ -191,30 +184,22 @@ def apply_other_filters(queryset, form):
     
     form_data = form.cleaned_data
     
-    # Фильтр по дате
-    if form_data.get('start_date') and form_data.get('end_date'):
-        queryset = apply_date_filter(
-            queryset,
-            'created_at',
-            form_data['start_date'],
-            form_data['end_date']
-        )
-    
     # Фильтр по цене
-    if form_data.get('min_price') is not None or form_data.get('max_price') is not None:
-        queryset = apply_price_filter(
-            queryset,
-            'price',
-            form_data.get('min_price'),
-            form_data.get('max_price')
-        )
+    if form_data.get('min_price') is not None:
+        queryset = queryset.filter(price__gte=form_data['min_price'])
+    
+    if form_data.get('max_price') is not None:
+        queryset = queryset.filter(price__lte=form_data['max_price'])
     
     # Поиск
     if form_data.get('search'):
-        queryset = apply_search_filter(queryset, form_data['search'])
+        queryset = queryset.filter(
+            Q(name__icontains=form_data['search']) |
+            Q(description__icontains=form_data['search'])
+        )
     
     # Сортировка
     if form_data.get('sort_by'):
-        queryset = apply_sorting(queryset, form_data['sort_by'])
+        queryset = queryset.order_by(form_data['sort_by'])
     
     return queryset

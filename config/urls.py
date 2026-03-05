@@ -19,14 +19,15 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
-from computer.views import CatalogView, computer_detail
+from computer.views import CatalogView, Configure, computer_detail
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
     path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
     path('catalog/', CatalogView.as_view(), name='catalog'),
-    path('detail/', computer_detail, name='detail'),
+    path('detail/<int:computer_id>/', computer_detail, name='detail'),
+    path('configure/', Configure.as_view(), name='configure'),
 ]
 
 if settings.DEBUG:

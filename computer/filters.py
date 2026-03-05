@@ -7,7 +7,7 @@ from .utils import (
     get_compatible_processors, get_compatible_ram,
     get_compatible_coolers, get_compatible_video_cards,
     get_compatible_power_supply, get_compatible_cases,
-    get_compatible_storage
+    get_compatible_storage, get_compatible_motherboards
 )
 
 class OtherForm(forms.Form):
@@ -39,12 +39,6 @@ class OtherForm(forms.Form):
     )
 
 class ComponentsForm(forms.Form):
-    video_card = forms.ModelChoiceField(
-        queryset=VideoCard.objects.all(),
-        empty_label='Любая видеокарта',
-        widget=forms.Select(attrs={'class': 'form-control'}),
-        required=False
-    )
     motherboard = forms.ModelChoiceField(
         queryset=Motherboard.objects.all(),
         empty_label='Любая материнская плата',
@@ -75,59 +69,70 @@ class ComponentsForm(forms.Form):
         widget=forms.Select(attrs={'class': 'form-control'}),
         required=False
     )
+    case = forms.ModelChoiceField(
+        queryset=Case.objects.all(),
+        empty_label='Любой корпус',
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        required=False
+    )
+    power_supply = forms.ModelChoiceField(
+        queryset=PowerSupply.objects.all(),
+        empty_label='Любой БП',
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        required=False
+    )
+    video_card = forms.ModelChoiceField(
+        queryset=VideoCard.objects.all(),
+        empty_label='Любая видеокарта',
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        required=False
+    )
     
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         
-        data = self.data if self.data else self.initial
+        data = self.data if self.data else {}
         
-        motherboard_id = data.get('motherboard')
-        processor_id = data.get('processor')
-        case_id = data.get('case')
-        power_supply_id = data.get('power_supply')
+        motherboard = self._get_component(Motherboard, data.get('motherboard'))
+        processor = self._get_component(Processor, data.get('processor'))
+        case = self._get_component(Case, data.get('case'))
+        power_supply = self._get_component(PowerSupply, data.get('power_supply'))
+        video_card = self._get_component(VideoCard, data.get('video_card'))
+        cooler = self._get_component(Cooler, data.get('cooler'))
         
-        motherboard = None
-        processor = None
-        case = None
-        power_supply = None
+        # Фильтруем материнские платы по процессору и корпусу
+        if processor or case:
+            self.fields['motherboard'].queryset = get_compatible_motherboards(case, processor)
         
-        if motherboard_id:
-            try:
-                motherboard = Motherboard.objects.get(pk=motherboard_id)
-            except Motherboard.DoesNotExist:
-                pass
-        
-        if processor_id:
-            try:
-                processor = Processor.objects.get(pk=processor_id)
-            except Processor.DoesNotExist:
-                pass
-        
-        if case_id:
-            try:
-                case = Case.objects.get(pk=case_id)
-            except Case.DoesNotExist:
-                pass
-        
-        if power_supply_id:
-            try:
-                power_supply = PowerSupply.objects.get(pk=power_supply_id)
-            except PowerSupply.DoesNotExist:
-                pass
-        
+        # Фильтруем процессоры по материнской плате
         if motherboard:
             self.fields['processor'].queryset = get_compatible_processors(motherboard)
             self.fields['ram'].queryset = get_compatible_ram(motherboard)
             self.fields['storage'].queryset = get_compatible_storage(motherboard)
         
-        if processor:
+        # Фильтруем кулеры по процессору и корпусу
+        if processor or case:
             self.fields['cooler'].queryset = get_compatible_coolers(processor, case)
         
-        if case:
+        # Фильтруем корпуса по материнской плате, видеокарте и кулеру
+        if motherboard or video_card or cooler:
+            self.fields['case'].queryset = get_compatible_cases(motherboard, video_card, cooler)
+        
+        # Фильтруем видеокарты по корпусу и БП
+        if case or power_supply:
             self.fields['video_card'].queryset = get_compatible_video_cards(case, power_supply)
         
-        if power_supply:
-            self.fields['video_card'].queryset = get_compatible_video_cards(case, power_supply)
+        # Фильтруем БП по процессору и видеокарте
+        if processor or video_card:
+            self.fields['power_supply'].queryset = get_compatible_power_supply(processor, video_card, motherboard)
+    
+    def _get_component(self, model, pk):
+        if pk:
+            try:
+                return model.objects.get(pk=pk)
+            except (model.DoesNotExist, ValueError):
+                pass
+        return None
 
 # class GamesForm(forms.Form):
 #     game = forms.CharField()

@@ -26,13 +26,29 @@
             
             <div class="header-center">
                 <nav class="main-nav">
-                    <a href="" class="nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}">игровые пк</a>
-                    <a href="#" class="nav-link">рабочие ст</a>
-                    <a href="#" class="nav-link">ноутбуки</a>
-                    <a href="#" class="nav-link">серверы</a>
+                    <a href="javascript:void(0)" 
+                    class="nav-link filter-link {% if request.GET.type == 'PC' or not request.GET.type %}active{% endif %}" 
+                    data-type="PC">
+                    игровые пк
+                    </a>
+                    <a href="javascript:void(0)" 
+                    class="nav-link filter-link {% if request.GET.type == 'WorkStation' %}active{% endif %}" 
+                    data-type="WorkStation">
+                    рабочие ст
+                    </a>
+                    <a href="javascript:void(0)" 
+                    class="nav-link filter-link {% if request.GET.type == 'Notebook' %}active{% endif %}" 
+                    data-type="Notebook">
+                    ноутбуки
+                    </a>
+                    <a href="javascript:void(0)" 
+                    class="nav-link filter-link {% if request.GET.type == 'Server' %}active{% endif %}" 
+                    data-type="Server">
+                    серверы
+                    </a>
                     <a href="#" class="nav-link">поддержка</a>
                     <a href="#" class="nav-link">о нас</a>
-                    <a href="#" class="nav-link">конфигуратор</a>
+                    <a href="{% url 'configure' %}" class="nav-link">конфигуратор</a>
                 </nav>
             </div>
             
@@ -137,5 +153,6 @@
 
     <script src="{% static 'js/main.js' %}"></script>
     {% block extra_js %}{% endblock %}
+    
 </body>
 </html>

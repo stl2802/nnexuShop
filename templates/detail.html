@@ -1,0 +1,853 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ computer.name }} — NEXUS{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Стили для страницы товара */
+    .product-detail {
+        padding: 60px 0;
+    }
+
+    .breadcrumb {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 30px;
+        font-size: 14px;
+        color: var(--text-secondary);
+    }
+
+    .breadcrumb a {
+        color: var(--text-secondary);
+        text-decoration: none;
+        transition: color 0.3s;
+    }
+
+    .breadcrumb a:hover {
+        color: var(--accent-light);
+    }
+
+    .breadcrumb span {
+        color: var(--text-secondary);
+    }
+
+    .product-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 50px;
+        margin-bottom: 60px;
+    }
+
+    .product-gallery {
+        position: sticky;
+        top: 100px;
+        height: fit-content;
+    }
+
+    .main-image {
+        background: var(--bg-card);
+        border-radius: 16px;
+        padding: 30px;
+        border: 1px solid var(--border-color);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 400px;
+    }
+
+    .main-image img {
+        max-width: 100%;
+        max-height: 350px;
+        object-fit: contain;
+        filter: drop-shadow(0 20px 40px rgba(124, 58, 237, 0.2));
+        transition: transform 0.3s;
+    }
+
+    .main-image img:hover {
+        transform: scale(1.05);
+    }
+
+    .thumbnail-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+    }
+
+    .thumbnail {
+        background: var(--bg-card);
+        border-radius: 8px;
+        padding: 10px;
+        border: 2px solid transparent;
+        cursor: pointer;
+        transition: border-color 0.3s;
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .thumbnail:hover,
+    .thumbnail.active {
+        border-color: var(--accent-purple);
+    }
+
+    .thumbnail img {
+        max-width: 100%;
+        max-height: 60px;
+        object-fit: contain;
+    }
+
+    .product-info {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .product-header h1 {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .product-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        background: var(--bg-secondary);
+        border-radius: 20px;
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-bottom: 15px;
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
+    }
+
+    .status-dot.assembling { background: #f59e0b; }
+    .status-dot.unavailable { background: #ef4444; }
+
+    .product-price-block {
+        background: var(--bg-card);
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid var(--border-color);
+    }
+
+    .price-row {
+        display: flex;
+        align-items: baseline;
+        gap: 15px;
+        margin-bottom: 10px;
+    }
+
+    .price-current {
+        font-size: 36px;
+        font-weight: 700;
+        color: var(--accent-light);
+    }
+
+    .price-note {
+        font-size: 14px;
+        color: var(--text-secondary);
+    }
+
+    .product-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .btn-add-to-cart {
+        flex: 1;
+        padding: 16px 24px;
+        background: var(--gradient-purple);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.3s, transform 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .btn-add-to-cart:hover {
+        opacity: 0.95;
+        transform: translateY(-2px);
+    }
+
+    .btn-add-to-cart:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .btn-favorite {
+        width: 56px;
+        height: 56px;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        color: var(--text-secondary);
+        font-size: 24px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-favorite:hover,
+    .btn-favorite.active {
+        color: #ef4444;
+        border-color: #ef4444;
+        background: rgba(239, 68, 68, 0.1);
+    }
+
+    .product-specs-summary {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    .spec-summary-item {
+        background: var(--bg-secondary);
+        padding: 15px;
+        border-radius: 8px;
+    }
+
+    .spec-summary-label {
+        font-size: 12px;
+        color: var(--text-secondary);
+        text-transform: lowercase;
+        margin-bottom: 5px;
+    }
+
+    .spec-summary-value {
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    /* Tabs */
+    .product-tabs {
+        margin-bottom: 60px;
+    }
+
+    .tabs-header {
+        display: flex;
+        gap: 5px;
+        background: var(--bg-card);
+        padding: 8px;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        margin-bottom: 25px;
+        max-width: 600px;
+    }
+
+    .tab-trigger {
+        flex: 1;
+        padding: 12px 20px;
+        background: transparent;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        border-radius: 8px;
+        font-size: 14px;
+        transition: all 0.3s;
+    }
+
+    .tab-trigger.active,
+    .tab-trigger:hover {
+        background: var(--gradient-purple);
+        color: white;
+    }
+
+    .tab-content {
+        display: none;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .components-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .component-item {
+        display: grid;
+        grid-template-columns: 150px 1fr auto;
+        gap: 20px;
+        padding: 15px 20px;
+        background: var(--bg-card);
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        align-items: center;
+    }
+
+    .component-label {
+        font-size: 13px;
+        color: var(--text-secondary);
+        text-transform: lowercase;
+    }
+
+    .component-value {
+        font-weight: 500;
+    }
+
+    .component-link {
+        color: var(--accent-light);
+        text-decoration: none;
+        font-size: 14px;
+        transition: color 0.3s;
+    }
+
+    .component-link:hover {
+        color: var(--text-primary);
+    }
+
+    .description-content {
+        color: var(--text-secondary);
+        line-height: 1.8;
+    }
+
+    .description-content p {
+        margin-bottom: 15px;
+    }
+
+    /* Game compatibility */
+    .game-compatibility {
+        background: var(--bg-card);
+        border-radius: 16px;
+        padding: 30px;
+        border: 1px solid var(--border-color);
+        margin-bottom: 60px;
+    }
+
+    .compatibility-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 25px;
+    }
+
+    .compatibility-title {
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    .game-search {
+        position: relative;
+        width: 300px;
+    }
+
+    .game-search input {
+        width: 100%;
+        padding: 12px 20px 12px 40px;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        color: var(--text-primary);
+        font-size: 14px;
+    }
+
+    .game-search::before {
+        content: "🔍";
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 16px;
+    }
+
+    .games-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .game-card {
+        background: var(--bg-secondary);
+        border-radius: 10px;
+        padding: 15px;
+        border: 1px solid var(--border-color);
+        transition: border-color 0.3s;
+    }
+
+    .game-card:hover {
+        border-color: var(--accent-purple);
+    }
+
+    .game-name {
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .game-performance {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .performance-indicator {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
+    }
+
+    .performance-indicator.medium { background: #f59e0b; }
+    .performance-indicator.low { background: #ef4444; }
+
+    .performance-text {
+        font-size: 12px;
+        color: var(--text-secondary);
+    }
+
+    /* Related products */
+    .related-section {
+        padding-bottom: 80px;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 30px;
+    }
+
+    .section-title {
+        font-size: 24px;
+        font-weight: 600;
+    }
+
+    .view-all {
+        color: var(--accent-light);
+        text-decoration: none;
+        font-size: 14px;
+        transition: color 0.3s;
+    }
+
+    .view-all:hover {
+        color: var(--text-primary);
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        .product-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .product-gallery {
+            position: static;
+        }
+
+        .thumbnail-grid {
+            grid-template-columns: repeat(6, 1fr);
+        }
+
+        .component-item {
+            grid-template-columns: 1fr;
+            gap: 8px;
+            text-align: center;
+        }
+
+        .game-search {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .product-actions {
+            flex-direction: column;
+        }
+
+        .btn-favorite {
+            width: 100%;
+        }
+
+        .product-specs-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .tabs-header {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="product-detail">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+            <a href="">главная</a>
+            <span>/</span>
+            <a href="#">{% if device_type == 'Ноутбук' %}ноутбуки{% elif device_type == 'Сервер' %}серверы{% elif device_type == 'Рабочая станция' %}рабочие станции{% else %}игровые пк{% endif %}</a>
+            <span>/</span>
+            <span>{{ computer.name }}</span>
+        </nav>
+
+        <!-- Product Grid -->
+        <div class="product-grid">
+            <!-- Gallery -->
+            <div class="product-gallery">
+                <div class="main-image">
+                    <img src="{% static 'images/pc-placeholder.png' %}" alt="{{ computer.name }}" id="mainImage">
+                </div>
+                <div class="thumbnail-grid">
+                    <div class="thumbnail active" onclick="changeImage(this, '{% static 'images/pc-placeholder.png' %}')">
+                        <img src="{% static 'images/pc-placeholder.png' %}" alt="вид 1">
+                    </div>
+                    <div class="thumbnail" onclick="changeImage(this, '{% static 'images/pc-side.png' %}')">
+                        <img src="{% static 'images/pc-side.png' %}" alt="вид 2">
+                    </div>
+                    <div class="thumbnail" onclick="changeImage(this, '{% static 'images/pc-top.png' %}')">
+                        <img src="{% static 'images/pc-top.png' %}" alt="вид 3">
+                    </div>
+                    <div class="thumbnail" onclick="changeImage(this, '{% static 'images/pc-inside.png' %}')">
+                        <img src="{% static 'images/pc-inside.png' %}" alt="вид 4">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info -->
+            <div class="product-info">
+                <div class="product-header">
+                    <h1>{{ computer.name }}</h1>
+                    <div class="product-status">
+                        <span class="status-dot {% if computer.status != 'available' %}{{ computer.status }}{% endif %}"></span>
+                        <span>{{ computer.get_status_display }}</span>
+                    </div>
+                    <p style="color: var(--text-secondary); font-size: 14px;">{{ computer.description|default:"Мощная система для игр и работы. Собрана из проверенных компонентов с гарантией качества." }}</p>
+                </div>
+
+                <div class="product-price-block">
+                    <div class="price-row">
+                        <span class="price-current">{{ computer.price|floatformat:0 }} ₽</span>
+                    </div>
+                    <p class="price-note">* цена включает сборку, настройку и гарантию 2 года</p>
+                    
+                    <form method="post" action="{% url 'catalog' %}" id="addToCartForm">
+                        {% csrf_token %}
+                        <input name='id' type='hidden' value='{{ computer.id }}' required>
+                        <input name='type' type='hidden' value='{{ computer.class_name }}' required>
+                        <div class="product-actions">
+                            <button type="submit" class="btn-add-to-cart" {% if not computer.is_available %}disabled{% endif %}>
+                                {% if computer.is_available %}
+                                    <span>🛒</span> в корзину
+                                {% else %}
+                                    <span>⏳</span> под заказ
+                                {% endif %}
+                            </button>
+                            <button type="button" class="btn-favorite" id="favoriteBtn" onclick="toggleFavorite()">
+                                ♥
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                    {{computer.processor.title}}
+                <div class="product-specs-summary">
+                    <div class="spec-summary-item">
+                        <div class="spec-summary-label">процессор</div>
+                        <div class="spec-summary-value">{{ computer.processor.title|default:"—" }}</div>
+                    </div>
+                    <div class="spec-summary-item">
+                        <div class="spec-summary-label">видеокарта</div>
+                        <div class="spec-summary-value">{{ computer.video_card.title|default:"интегрированная" }}</div>
+                    </div>
+                    <div class="spec-summary-item">
+                        <div class="spec-summary-label">оперативная память</div>
+                        <div class="spec-summary-value">{{ computer.ram.title|default:"—" }}</div>
+                    </div>
+                    <div class="spec-summary-item">
+                        <div class="spec-summary-label">накопитель</div>
+                        <div class="spec-summary-value">{{ computer.storage.title|default:"—" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="product-tabs">
+            <div class="tabs-header">
+                <button class="tab-trigger active" onclick="openTab('components')">компоненты</button>
+                <button class="tab-trigger" onclick="openTab('description')">описание</button>
+                <button class="tab-trigger" onclick="openTab('specs')">характеристики</button>
+                <button class="tab-trigger" onclick="openTab('delivery')">доставка</button>
+            </div>
+
+            <!-- Components Tab -->
+            <div id="components" class="tab-content active">
+                <div class="components-list">
+                    <div class="component-item">
+                        <span class="component-label">материнская плата</span>
+                        <span class="component-value">{{ computer.motherboard.title|default:"—" }}</span>
+                        <a href="#" class="component-link">подробнее →</a>
+                    </div>
+                    <div class="component-item">
+                        <span class="component-label">процессор</span>
+                        <span class="component-value">{{ computer.processor.title }}</span>
+                        <a href="#" class="component-link">подробнее →</a>
+                    </div>
+                    <div class="component-item">
+                        <span class="component-label">видеокарта</span>
+                        <span class="component-value">{{ computer.video_card.title|default:"интегрированная" }}</span>
+                        <a href="#" class="component-link">подробнее →</a>
+                    </div>
+                    <div class="component-item">
+                        <span class="component-label">оперативная память</span>
+                        <span class="component-value">{{ computer.ram.title }}</span>
+                        <a href="#" class="component-link">подробнее →</a>
+                    </div>
+                    <div class="component-item">
+                        <span class="component-label">накопитель</span>
+                        <span class="component-value">{{ computer.storage.title }}</span>
+                        <a href="#" class="component-link">подробнее →</a>
+                    </div>
+                    {% if computer.cooler %}
+                    <div class="component-item">
+                        <span class="component-label">система охлаждения</span>
+                        <span class="component-value">{{ computer.cooler.title }}</span>
+                        <a href="#" class="component-link">подробнее →</a>
+                    </div>
+                    {% endif %}
+                    <div class="component-item">
+                        <span class="component-label">блок питания</span>
+                        <span class="component-value">{{ computer.power_supply.title }}</span>
+                        <a href="#" class="component-link">подробнее →</a>
+                    </div>
+                    {% if computer.case %}
+                    <div class="component-item">
+                        <span class="component-label">корпус</span>
+                        <span class="component-value">{{ computer.case.title }}</span>
+                        <a href="#" class="component-link">подробнее →</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Description Tab -->
+            <div id="description" class="tab-content">
+                <div class="description-content">
+                    <p>{{ computer.description|default:"Эта система разработана для требовательных пользователей, которые ценят производительность и надежность. Каждый компонент тщательно подобран для обеспечения стабильной работы под нагрузкой." }}</p>
+                    <p>Все компьютеры собираются в нашем сервисном центре с применением профессионального оборудования. Перед отправкой каждая система проходит стресс-тестирование в течение 24 часов.</p>
+                    <p><strong>Гарантия:</strong> 24 месяца на все компоненты и работы по сборке.</p>
+                </div>
+            </div>
+
+            <!-- Specs Tab -->
+            <div id="specs" class="tab-content">
+                <div class="components-list">
+                    <div class="component-item">
+                        <span class="component-label">тип устройства</span>
+                        <span class="component-value">{{ device_type }}</span>
+                    </div>
+                    <div class="component-item">
+                        <span class="component-label">гарантия</span>
+                        <span class="component-value">24 месяца</span>
+                    </div>
+                    <div class="component-item">
+                        <span class="component-label">страна сборки</span>
+                        <span class="component-value">Россия</span>
+                    </div>
+                    <div class="component-item">
+                        <span class="component-label">вес</span>
+                        <span class="component-value">{% if computer.weight %}{{ computer.weight }} кг{% else %}~12 кг{% endif %}</span>
+                    </div>
+                    <div class="component-item">
+                        <span class="component-label">габариты</span>
+                        <span class="component-value">{% if computer.case %}{{ computer.case.form_factor }}{% else %}ATX{% endif %}</span>
+                    </div>
+                    {% if computer.screen_size %}
+                    <div class="component-item">
+                        <span class="component-label">диагональ экрана</span>
+                        <span class="component-value">{{ computer.screen_size }}"</span>
+                    </div>
+                    {% endif %}
+                    {% if computer.battery_capacity %}
+                    <div class="component-item">
+                        <span class="component-label">ёмкость батареи</span>
+                        <span class="component-value">{{ computer.battery_capacity }} Wh</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Delivery Tab -->
+            <div id="delivery" class="tab-content">
+                <div class="description-content">
+                    <p><strong>Доставка по Москве:</strong> бесплатно при заказе от 50 000 ₽, иначе — 500 ₽. Срок: 1-2 дня.</p>
+                    <p><strong>Доставка по России:</strong> через СДЭК, Почту России или транспортные компании. Стоимость рассчитывается при оформлении заказа.</p>
+                    <p><strong>Самовывоз:</strong> бесплатно из нашего офиса в Москве. Предварительно согласуйте время визита с менеджером.</p>
+                    <p><strong>Оплата:</strong> банковской картой онлайн, наличными при получении, рассрочка от Тинькофф.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Compatibility -->
+        <div class="game-compatibility">
+            <div class="compatibility-header">
+                <h3 class="compatibility-title">производительность в играх</h3>
+                <div class="game-search">
+                    <input type="text" placeholder="поиск игры..." id="gameSearch" onkeyup="filterGames()">
+                </div>
+            </div>
+            <div class="games-grid" id="gamesGrid">
+                <!-- Примеры игр (в реальности подгружаются из БД) -->
+                <div class="game-card" data-name="cyberpunk 2077">
+                    <div class="game-name">Cyberpunk 2077</div>
+                    <div class="game-performance">
+                        <span class="performance-indicator medium"></span>
+                        <span class="performance-text">60+ FPS (высокие)</span>
+                    </div>
+                </div>
+                <div class="game-card" data-name="counter-strike 2">
+                    <div class="game-name">Counter-Strike 2</div>
+                    <div class="game-performance">
+                        <span class="performance-indicator"></span>
+                        <span class="performance-text">200+ FPS (макс.)</span>
+                    </div>
+                </div>
+                <div class="game-card" data-name="dota 2">
+                    <div class="game-name">Dota 2</div>
+                    <div class="game-performance">
+                        <span class="performance-indicator"></span>
+                        <span class="performance-text">144+ FPS (макс.)</span>
+                    </div>
+                </div>
+                <div class="game-card" data-name="red dead redemption 2">
+                    <div class="game-name">Red Dead Redemption 2</div>
+                    <div class="game-performance">
+                        <span class="performance-indicator medium"></span>
+                        <span class="performance-text">70+ FPS (высокие)</span>
+                    </div>
+                </div>
+                <div class="game-card" data-name="elden ring">
+                    <div class="game-name">Elden Ring</div>
+                    <div class="game-performance">
+                        <span class="performance-indicator"></span>
+                        <span class="performance-text">90+ FPS (макс.)</span>
+                    </div>
+                </div>
+                <div class="game-card" data-name="starfield">
+                    <div class="game-name">Starfield</div>
+                    <div class="game-performance">
+                        <span class="performance-indicator low"></span>
+                        <span class="performance-text">45+ FPS (средние)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        <section class="related-section">
+            <div class="section-header">
+                <h3 class="section-title">похожие конфигурации</h3>
+                <a href="#" class="view-all">все игровые пк →</a>
+            </div>
+            <div class="pcs-grid">
+                <!-- Пример карточки (в реальности цикл по related_products) -->
+                {% for related in related_products|default:"" %}
+                <div class="pc-card">
+                    <div class="pc-image">
+                        <img src="{% static 'images/pc-placeholder.png' %}" alt="{{ related.name }}">
+                    </div>
+                    <div class="pc-specs">
+                        <div class="spec-item">
+                            <span class="spec-label">процессор</span>
+                            <span class="spec-value">{{ related.processor.title }}</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">видеокарта</span>
+                            <span class="spec-value">{{ related.video_card.title }}</span>
+                        </div>
+                    </div>
+                    <div class="pc-price">
+                        <span class="price-value">{{ related.price }}</span>
+                        <span class="price-currency">₽</span>
+                    </div>
+                    <a href="" class="btn-buy">подробнее</a>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Смена изображения в галерее
+    function changeImage(thumbnail, src) {
+        document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
+        thumbnail.classList.add('active');
+        document.getElementById('mainImage').src = src;
+    }
+
+    // Переключение вкладок
+    function openTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-trigger').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    // Избранное (с сохранением в localStorage для демо)
+    function toggleFavorite() {
+        const btn = document.getElementById('favoriteBtn');
+        const productId = {{ computer.id }};
+        let favorites = JSON.parse(localStorage.getItem('nexus_favorites') || '[]');
+        
+        if (favorites.includes(productId)) {
+            favorites = favorites.filter(id => id !== productId);
+            btn.classList.remove('active');
+        } else {
+            favorites.push(productId);
+            btn.classList.add('active');
+        }
+        localStorage.setItem('nexus_favorites', JSON.stringify(favorites));
+    }
+
+    // Проверка избранного при загрузке
+    document.addEventListener('DOMContentLoaded', function() {
+        const productId = {{ computer.id }};
+        let favorites = JSON.parse(localStorage.getItem('nexus_favorites') || '[]');
+        if (favorites.includes(productId)) {
+            document.getElementById('favoriteBtn').classList.add('active');
+        }
+    });
+
+    // Фильтр игр
+    function filterGames() {
+        const query = document.getElementById('gameSearch').value.toLowerCase();
+        document.querySelectorAll('.game-card').forEach(card => {
+            const name = card.dataset.name;
+            card.style.display = name.includes(query) ? 'block' : 'none';
+        });
+    }
+</script>
+{% endblock %}

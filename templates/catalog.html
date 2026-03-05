@@ -9,9 +9,14 @@
             <!-- Sidebar Filters -->
             <aside class="filters-sidebar">
                 <div class="filter-block">
+                    <span>всего компьютеров найденно:{{ total_count }}</span>
                     <h3 class="filter-title">фильтры</h3>
                     
                     <form method="get" id="filterForm">
+
+                        <input type="hidden" name="type" value="{{ request.GET.type|default:'PC' }}">
+
+                        
                         <!-- Фильтры компонентов -->
                         <div class="filter-group">
                             <label class="filter-label">{{ form.motherboard.label }}</label>
@@ -43,6 +48,16 @@
                             {{ form.cooler }}
                         </div>
                         
+                        <div class="filter-group">
+                            <label class="filter-label">{{ form.case.label }}</label>
+                            {{ form.case }}
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label class="filter-label">{{ form.power_supply.label }}</label>
+                            {{ form.power_supply }}
+                        </div>
+                        
                         <!-- Дополнительные фильтры -->
                         {% if other_form %}
                         <div class="filter-group">
@@ -67,7 +82,7 @@
                         {% endif %}
                         
                         <button type="submit" class="btn-apply-filter">применить</button>
-                        <a href="?" class="btn-apply-filter">сбросить</a>
+                        <a href="{% url 'catalog' %}" class="btn-apply-filter">сбросить</a>
                     </form>
                 </div>
             </aside>
@@ -86,6 +101,9 @@
                 <div class="catalog-grid">
                     {% for pc in computers %}
                     <div class="pc-card catalog-pc-card">
+                        <a href='{{ pc.get_absolute_url }}' class="pc-name">
+                            {{ pc.name }}
+                        </a>
                         <div class="pc-image">
                             <img src="https://via.placeholder.com/400x300/2d1b4e/7c3aed?text=Gaming+PC" alt="{{ pc.name }}">
                         </div>
@@ -100,7 +118,7 @@
                             </div>
                             <div class="spec-item">
                                 <span class="spec-label">материнская плата</span>
-                                <span class="spec-value">{{ pc.motherboard.title }}</span>
+                                <span class="spec-value">{{ pc.motherboard.title|default:"Нет" }}</span>
                             </div>
                         </div>
                         <div class="pc-performance">
@@ -122,6 +140,27 @@
                     </div>
                     {% endfor %}
                 </div>
+                
+                <!-- Pagination -->
+                {% if computers.has_other_pages %}
+                <div class="pagination">
+                    {% if computers.has_previous %}
+                        <a href="?page={{ computers.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link">« Назад</a>
+                    {% endif %}
+                    
+                    {% for num in computers.paginator.page_range %}
+                        {% if computers.number == num %}
+                            <span class="page-link active">{{ num }}</span>
+                        {% elif num > computers.number|add:'-3' and num < computers.number|add:'3' %}
+                            <a href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link">{{ num }}</a>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if computers.has_next %}
+                        <a href="?page={{ computers.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="page-link">Вперед »</a>
+                    {% endif %}
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>

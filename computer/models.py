@@ -1,4 +1,5 @@
 from django.db import models
+from django.urls import reverse
 from components.models import (
     Motherboard, Processor, VideoCard, RAM, Storage, 
     Cooler, PowerSupply, Case
@@ -52,6 +53,14 @@ class Computer(models.Model):
             return 'Рабочая станция'
         else:
             return 'Настольный ПК'
+
+
+    @property
+    def class_name(self):
+        return self.__class__.__name__
+
+    def get_absolute_url(self):
+        return reverse('detail', kwargs={'computer_id': self.pk})
 
     def __str__(self):
         return self.name

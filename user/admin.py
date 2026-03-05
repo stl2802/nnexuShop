@@ -1,6 +1,13 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from .models import User, Favorite, Basket, BasketItem, Order
+from .models import User, Favorite, FavoriteItem, Basket, BasketItem, Order
+
+
+class FavoriteItemInline(admin.TabularInline):
+    model = FavoriteItem
+    extra = 0
+    readonly_fields = ['added_at', 'item']
+    fields = ['content_type', 'object_id', 'added_at']
 
 
 class BasketItemInline(admin.TabularInline):
@@ -48,11 +55,19 @@ class UserAdmin(BaseUserAdmin):
 
 @admin.register(Favorite)
 class FavoriteAdmin(admin.ModelAdmin):
-    list_display = ['user', 'item', 'added_at']
-    list_filter = ['added_at', 'content_type']
+    list_display = ['user', 'created_at', 'updated_at']
+    list_filter = ['created_at', 'updated_at']
     search_fields = ['user__email', 'user__first_name', 'user__last_name']
+    readonly_fields = ['created_at', 'updated_at']
+    inlines = [FavoriteItemInline]
+
+
+@admin.register(FavoriteItem)
+class FavoriteItemAdmin(admin.ModelAdmin):
+    list_display = ['favorite', 'item', 'added_at']
+    list_filter = ['added_at', 'content_type']
+    search_fields = ['favorite__user__email']
     readonly_fields = ['added_at']
-    autocomplete_fields = ['user']
 
 
 @admin.register(Basket)

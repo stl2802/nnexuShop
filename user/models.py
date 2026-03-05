@@ -61,22 +61,35 @@ class User(AbstractUser):
 
 class Favorite(models.Model):
     user = models.OneToOneField('User', on_delete=models.CASCADE, related_name='favorite', verbose_name='Пользователь')
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата создания')
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='Дата обновления')
+
+    class Meta:
+        verbose_name = 'Избранное'
+        verbose_name_plural = 'Избранное'
+
+    def __str__(self):
+        return f'{self.user.email} - избранное'
+
+
+class FavoriteItem(models.Model):
+    favorite = models.ForeignKey(Favorite, on_delete=models.CASCADE, related_name='items', verbose_name='Избранное')
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE, verbose_name='Тип контента')
     object_id = models.PositiveIntegerField(verbose_name='ID объекта')
     item = GenericForeignKey('content_type', 'object_id')
     added_at = models.DateTimeField(auto_now_add=True, verbose_name='Дата добавления')
 
     class Meta:
-        ordering = ['added_at']
+        ordering = ['-added_at']
         indexes = [
             models.Index(fields=['object_id']),
         ]
-        verbose_name = 'Избранное'
-        verbose_name_plural = 'Избранное'
-        unique_together = ['user', 'content_type', 'object_id']
+        verbose_name = 'Товар в избранном'
+        verbose_name_plural = 'Товары в избранном'
+        unique_together = ['favorite', 'content_type', 'object_id']
 
     def __str__(self):
-        return f'{self.user.email} - избранное'
+        return f'{self.item}'
 
 
 class Basket(models.Model):
